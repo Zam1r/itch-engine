@@ -1,5 +1,4 @@
-build/
-build-*/
+build*/
 data/
 *.itch
 *.gz

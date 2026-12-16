@@ -1,4 +1,3 @@
-// Global operator new counter used to verify the zero-allocation hot path.
 #pragma once
 #include <atomic>
 #include <cstdlib>

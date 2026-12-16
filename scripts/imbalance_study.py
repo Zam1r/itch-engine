@@ -1,31 +1,4 @@
 #!/usr/bin/env python3
-"""Order-book imbalance -> next mid-price move: out-of-sample study.
-
-Input: per-symbol top-of-book event files written by `itch_features`
-(64-byte records, see src/features_main.cpp), one file per symbol in DATA_DIR.
-
-Method (all chronological, no look-ahead):
-  * events = changes of best bid/ask price or size during 09:30-16:00 ET;
-    several events with the same nanosecond timestamp are collapsed to the last
-    state (intermediate states inside one timestamp are not observable).
-  * target: sign of the NEXT non-zero mid-price change (event time).
-  * features: L1 imbalance I1=(Qb-Qa)/(Qb+Qa); cumulative depth imbalance over
-    the top k=2..5 levels; Cont-Kukanov-Stoikov order-flow imbalance (OFI)
-    summed over the last 10 events and scaled by current L1 depth; the sign of
-    the previous mid change.
-  * train = 09:30-12:30, test = 12:30-16:00. Train events whose next mid change
-    happens after 12:30 are dropped. Models are fitted per symbol.
-  * baselines: majority class of the training set; last-move rule (next move =
-    previous move, or its reverse if that was more accurate on the training
-    set; called "persistence" in the code).
-  * uncertainty: moving-block bootstrap over 1-minute blocks of the test
-    afternoon (all symbols resampled jointly), 95% percentile intervals.
-  * OFI regression (Cont, Kukanov & Stoikov 2014): per symbol, over 10-second
-    buckets, regress mid change (ticks) on OFI (contemporaneous) and on the
-    previous bucket's OFI (predictive); out-of-sample R^2 on the afternoon,
-    benchmarked against the training-mean forecast.
-Writes bench/imbalance/results.json, tables and PNG figures.
-"""
 import json, sys, os, time
 import numpy as np, pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -35,7 +8,7 @@ DATA_DIR = sys.argv[1] if len(sys.argv) > 1 else "data/features"
 OUT_DIR = sys.argv[2] if len(sys.argv) > 2 else "bench/imbalance"
 os.makedirs(OUT_DIR, exist_ok=True)
 NS = 1_000_000_000
-OPEN, SPLIT, CLOSE = 34200 * NS, 45000 * NS, 57600 * NS   # 09:30, 12:30, 16:00 ET
+OPEN, SPLIT, CLOSE = 34200 * NS, 45000 * NS, 57600 * NS
 OFI_WIN = 10
 BOOT = int(os.environ.get("BOOT", 1000))
 SEED = 20190130
@@ -46,14 +19,13 @@ assert REC.itemsize == 64
 
 def load(path):
     r = np.fromfile(path, dtype=REC)
-    # collapse same-timestamp events to the last state
+
     last = np.r_[r["ts"][1:] != r["ts"][:-1], True]
     r = r[last]
     ok = (r["bp"] > 0) & (r["ap"] > r["bp"]) & (r["bq"][:, 0] > 0) & (r["aq"][:, 0] > 0)
     return r, ok
 
 def features(r, ok):
-    """Returns DataFrame of valid events with features and target."""
     r = r[ok]
     ts = r["ts"].astype(np.int64)
     bp = r["bp"].astype(np.float64); ap = r["ap"].astype(np.float64)
@@ -65,7 +37,7 @@ def features(r, ok):
     for k in range(2, 6):
         cb = bq[:, :k].sum(1); ca = aq[:, :k].sum(1)
         f[f"I{k}c"] = (cb - ca) / (cb + ca)
-    # Cont-Kukanov-Stoikov event OFI
+
     e = np.zeros(n)
     pb, pa, qb, qa = bp[:-1], ap[:-1], bq[:-1, 0], aq[:-1, 0]
     cb_, ca_, qb_, qa_ = bp[1:], ap[1:], bq[1:, 0], aq[1:, 0]
@@ -74,15 +46,15 @@ def features(r, ok):
     cs = np.cumsum(e)
     ofi_w = cs - np.r_[np.zeros(OFI_WIN), cs[:-OFI_WIN]] if n > OFI_WIN else cs
     f["OFI10n"] = ofi_w / (bq[:, 0] + aq[:, 0])
-    # next / previous non-zero mid change
+
     dm = np.diff(mid)
-    chg = np.nonzero(dm)[0]                     # change between event i and i+1
-    nxt = np.searchsorted(chg, np.arange(n), side="left")   # first change index >= i
+    chg = np.nonzero(dm)[0]
+    nxt = np.searchsorted(chg, np.arange(n), side="left")
     has_next = nxt < len(chg)
     j = np.where(has_next, chg[np.minimum(nxt, len(chg) - 1)], 0)
     y = np.where(has_next, np.sign(dm[j]), 0)
     t_next = np.where(has_next, ts[np.minimum(j + 1, n - 1)], np.iinfo(np.int64).max)
-    prv = np.searchsorted(chg, np.arange(n), side="left") - 1   # last change strictly before i (between k,k+1 with k+1<=i)
+    prv = np.searchsorted(chg, np.arange(n), side="left") - 1
     has_prev = prv >= 0
     f["prev_move"] = np.where(has_prev, np.sign(dm[chg[np.maximum(prv, 0)]]), 0)
     f["y"] = y; f["t_next"] = t_next
@@ -104,7 +76,7 @@ def ofi_regression(df, bucket_s=10):
     agg = agg.reindex(allb)
     agg["ofi"] = agg["ofi"].fillna(0.0)
     agg["mid_last"] = agg["mid_last"].ffill()
-    dmid = agg["mid_last"].diff() / 100.0          # ticks ($0.01); price units 1e-4 $
+    dmid = agg["mid_last"].diff() / 100.0
     out = pd.DataFrame({"b": allb, "ofi": agg["ofi"].values, "dmid": dmid.values})
     out["ofi_prev"] = out["ofi"].shift(1)
     out = out.dropna()
@@ -136,7 +108,7 @@ def main():
         pB, mB = fit_predict(tr, te, FEATS_B)
         yt = (te["y"].values > 0).astype(int)
         maj = int((tr["y"] > 0).mean() >= 0.5)
-        # last-move baseline: repeat (or, if training data says so, reverse) the previous move
+
         trp = tr[tr.prev_move != 0]
         flip = 1 if (trp.prev_move == trp.y).mean() >= 0.5 else -1
         pers = flip * te["prev_move"].values
@@ -169,7 +141,7 @@ def main():
             "acc_full": T.cB.mean(), "auc_I1": roc_auc_score(T.y, T.pA), "auc_full": roc_auc_score(T.y, T.pB),
             "test_events": len(T), "symbols": len(per), "train_events": int(per.train_events.sum()),
             "frac_up_test": T.y.mean()}
-    # block bootstrap over 1-minute blocks of the afternoon
+
     rng = np.random.default_rng(SEED)
     T["blk"] = ((T.ts - SPLIT) // (60 * NS)).astype(int)
     nb = int(T.blk.max()) + 1
@@ -183,7 +155,7 @@ def main():
         boots["acc_persistence"].append(aP); boots["lift_I1_vs_majority"].append(a1 - aM)
         boots["lift_I1_vs_persistence"].append(a1 - aP); boots["lift_full_vs_persistence"].append(aB - aP)
     ci = {k: [float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))] for k, v in boots.items()}
-    # AUC bootstrap (fewer reps; on block-resampled index sets)
+
     blk_rows = [np.nonzero(T.blk.values == b)[0] for b in range(nb)]
     aucA, aucB = [], []
     for _ in range(int(os.environ.get("BOOT_AUC", 200))):
@@ -192,17 +164,17 @@ def main():
         aucA.append(roc_auc_score(yy, T.pA.values[idx])); aucB.append(roc_auc_score(yy, T.pB.values[idx]))
     ci["auc_I1"] = [float(np.percentile(aucA, 2.5)), float(np.percentile(aucA, 97.5))]
     ci["auc_full"] = [float(np.percentile(aucB, 2.5)), float(np.percentile(aucB, 97.5))]
-    # decile table: I1 deciles (edges from pooled test set) vs empirical P(up)
+
     T["dec"] = pd.qcut(T.I1, 10, labels=False, duplicates="drop")
     dec = T.groupby("dec").agg(I1_lo=("I1", "min"), I1_hi=("I1", "max"), n=("y", "size"),
                               p_up=("y", "mean"), p_model=("pA", "mean")).reset_index()
     dec["se"] = np.sqrt(dec.p_up * (1 - dec.p_up) / dec.n)
     dec.to_csv(os.path.join(OUT_DIR, "deciles.csv"), index=False, float_format="%.4f")
-    # spread buckets
+
     T["spread_bucket"] = np.where(T.spread_ticks <= 1.0001, "1 tick", "2+ ticks")
     sp = T.groupby("spread_bucket").agg(n=("y", "size"), acc_I1=("cA", "mean"), acc_persistence=("cP", "mean")).reset_index()
     sp.to_csv(os.path.join(OUT_DIR, "by_spread.csv"), index=False, float_format="%.4f")
-    # OFI summary
+
     r2c = per.ofi_r2_oos_contemp; r2p = per.ofi_r2_oos_pred
     ofi = {"bucket_seconds": 10, "median_r2_oos_contemporaneous": float(r2c.median()),
            "mean_r2_oos_contemporaneous": float(r2c.mean()),
@@ -217,7 +189,7 @@ def main():
     json.dump(res, open(os.path.join(OUT_DIR, "results.json"), "w"), indent=2)
     print(json.dumps({k: res[k] for k in ["headline", "ci95_block_bootstrap", "ofi_regression", "symbols_won_vs_persistence_I1", "symbols_won_vs_majority_I1"]}, indent=2))
     print(dec.to_string()); print(sp.to_string())
-    # figures
+
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
     fig, ax = plt.subplots(figsize=(6.5, 4.2))
     mids = (dec.I1_lo + dec.I1_hi) / 2

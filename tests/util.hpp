@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <vector>
 #include <string>
-// Builders that emit ITCH 5.0 messages (big-endian) for tests.
+
 struct W {
   std::vector<uint8_t> b;
   W& c(char x) { b.push_back(uint8_t(x)); return *this; }

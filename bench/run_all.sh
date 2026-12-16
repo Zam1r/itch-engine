@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Runs every benchmark RUNS times, pinned to one core, writes raw JSON lines
-# and latency histograms to bench/results/, then summarises to bench/results.json.
+
 set -euo pipefail
 DATA=${1:?usage: bench/run_all.sh path/to/file.itch}
 RUNS=${RUNS:-5}; CPU=${CPU:-2}

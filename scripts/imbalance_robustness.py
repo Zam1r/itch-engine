@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""Robustness check for imbalance_study.py: one prediction per mid-price move.
-
-In the main study every top-of-book event is a test point, so consecutive events
-before the same mid move share one target. Here each symbol's afternoon is
-sampled only at the first event after each mid change (each target used once).
-Same per-symbol logistic model on I1, fitted on the morning.
-"""
 import json, os, sys
 import numpy as np, pandas as pd
 from sklearn.metrics import roc_auc_score

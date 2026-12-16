@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Downloads three more NASDAQ ITCH 5.0 sample days (about 4-6 GB gzip each), replays each through
-# itch_features for the same 50 symbols as the 30 Jan 2019 study (data/symbols.txt), keeps only the
-# top-of-book event files (data/days/<DATE>/features) and deletes the raw files afterwards.
+
 set -euo pipefail
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build build -j --target itch_features
 SYMS=$(tr -d ' \n' < data/symbols.txt)

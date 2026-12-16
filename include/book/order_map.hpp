@@ -1,6 +1,3 @@
-// Open-addressing (linear probing) hash map: order ref -> pool index.
-// Fixed power-of-two capacity allocated once; backward-shift deletion so there
-// are no tombstones and probe lengths stay short.
 #pragma once
 #include <cstdint>
 #include <memory>
@@ -21,7 +18,7 @@ class OrderMap {
     }
   }
   void insert(uint64_t k, uint32_t v) {
-    assert(size_ < mask_);  // caller sizes the table generously
+    assert(size_ < mask_);
     uint64_t i = slot(k);
     while (vals_[i] != kEmpty) { if (keys_[i] == k) { vals_[i] = v; return; } i = (i + 1) & mask_; }
     keys_[i] = k; vals_[i] = v; ++size_;
@@ -33,13 +30,13 @@ class OrderMap {
       if (keys_[i] == k) break;
       i = (i + 1) & mask_;
     }
-    // backward-shift deletion
+
     uint64_t j = i;
     while (true) {
       j = (j + 1) & mask_;
       if (vals_[j] == kEmpty) break;
       uint64_t h = slot(keys_[j]);
-      // move j to i if h is cyclically outside (i, j]
+
       if ((j > i && (h <= i || h > j)) || (j < i && (h <= i && h > j))) {
         keys_[i] = keys_[j]; vals_[i] = vals_[j]; i = j;
       }

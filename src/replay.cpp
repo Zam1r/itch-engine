@@ -1,7 +1,3 @@
-// itch_replay: replays a NASDAQ ITCH 5.0 binary file from memory into an
-// order book and reports throughput and/or per-message latency.
-//   itch_replay <file> [--book fast|map] [--mode throughput|latency]
-//               [--hist out.csv] [--json]
 #include "alloc_counter.hpp"
 #include "book/book_handler.hpp"
 #include "book/fast_book.hpp"
@@ -36,7 +32,6 @@ static double tsc_per_ns() {
   return double(c1 - c0) / std::chrono::duration<double, std::nano>(t1 - t0).count();
 }
 
-// index of message offsets (built before timing so framing isn't measured twice)
 static std::vector<uint32_t> index_msgs(const std::vector<uint8_t>& b) {
   std::vector<uint32_t> idx; size_t off = 0;
   while (off + 2 <= b.size()) { uint16_t l = itch::be16(&b[off]); if (off + 2 + l > b.size()) break; idx.push_back(uint32_t(off + 2)); off += 2 + l; }
@@ -61,20 +56,18 @@ static int run(const std::vector<uint8_t>& buf, const std::string& mode, const c
         bookname, n, s, n / s, (unsigned long long)allocs, (unsigned long long)book->live_orders());
     return 0;
   }
-  // latency mode: time each message (decode + book update) with rdtsc/rdtscp
+
   auto idx = index_msgs(buf);
   double tpn = tsc_per_ns();
-  // timer overhead: median of empty measured regions
+
   std::vector<uint64_t> ov(100000);
   for (auto& x : ov) { uint64_t a = tsc_begin(); uint64_t b = tsc_end(); x = b - a; }
   std::nth_element(ov.begin(), ov.begin() + ov.size() / 2, ov.end());
   uint64_t overhead = ov[ov.size() / 2];
-  constexpr size_t kBins = 1'000'000; // 1 ns bins up to 1 ms
+  constexpr size_t kBins = 1'000'000;
   std::vector<uint64_t> hist(kBins + 1, 0);
   uint64_t maxc = 0;
-  // warm-up: first 1% of messages processed untimed? No: we time all messages
-  // (the book state must evolve identically); the first 100k are excluded from
-  // the statistics as warm-up.
+
   const size_t warm = 100000;
   uint64_t a0 = 0;
   for (size_t i = 0; i < idx.size(); ++i) {
@@ -104,7 +97,6 @@ static int run(const std::vector<uint8_t>& buf, const std::string& mode, const c
   return 0;
 }
 
-// stats mode: message-type counts, distinct locates, time span
 struct Stats : itch::NullHandler {
   uint64_t c[256] = {}; std::set<uint16_t> locs, book_locs; uint64_t first_ts = 0, last_ts = 0; bool seen = false;
   void tick(itch::Header h) { c[uint8_t(h.type())]++; locs.insert(h.locate()); if (!seen) { first_ts = h.timestamp_ns(); seen = true; } last_ts = h.timestamp_ns(); }

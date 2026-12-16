@@ -39,7 +39,7 @@ TEST_CASE("buffer iteration handles framing and truncated tail") {
   W y; y.hdr('Y', 1).c('N'); frame(buf, y);
   W bad; bad.c('Z').u16(0); frame(buf, bad);
   size_t full = buf.size();
-  frame(buf, add(1, 12, 'B', 1, 1)); buf.resize(buf.size() - 5);   // truncated
+  frame(buf, add(1, 12, 'B', 1, 1)); buf.resize(buf.size() - 5);
   Rec r; size_t n = itch::decode_buffer(buf.data(), buf.size(), r);
   CHECK(n == 7); CHECK(r.seq == "AEXUDY?"); CHECK(r.ref == 11);
   (void)full;

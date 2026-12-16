@@ -1,5 +1,3 @@
-// Glue: ITCH decoder callbacks -> order book operations. Works with any book
-// exposing add/reduce/remove/replace (FastBook, MapBook).
 #pragma once
 #include "itch/decoder.hpp"
 #include "book/common.hpp"

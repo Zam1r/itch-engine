@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Figures for bench/BACKTEST.md from scripts/backtest.py outputs."""
 import sys, os, json
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt

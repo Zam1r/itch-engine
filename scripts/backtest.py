@@ -1,33 +1,4 @@
 #!/usr/bin/env python3
-"""Cost-aware backtest of the L1 queue-imbalance signal (bench/BACKTEST.md).
-
-Reuses the imbalance study exactly: same top-of-book event files written by
-itch_features, same event cleaning (scripts/imbalance_study.py: load/features),
-same per-symbol logistic model on L1 imbalance I1 fitted on 09:30-12:30 ET.
-Trading is evaluated only on 12:30-16:00 ET. Strategy parameters (probability
-threshold, exit rule, maker order lifetime) are chosen on the morning only, at
-each latency separately, by total morning net PnL; the afternoon is then run once.
-
-Execution model (per symbol, at most one position of SIZE shares, long or short):
-  * decision on an observed top-of-book state at time t (event i);
-  * taker: fill at the quoted ask (buy) / bid (sell) of the book state in force at
-    t + latency (the last event with ts <= t + latency); full SIZE at the touch;
-  * exit rule: at the first mid change after the entry fill ("next_move"), or a
-    fixed hold of 1 s / 10 s / 60 s; the exit is also a taker order, filled at the
-    opposite touch of the book state at (exit decision time + latency);
-  * maker variant: post a limit at the same-side touch seen at t, live from
-    t + latency until t + lifetime + latency. Conservative fill rule: filled
-    only when the opposite touch reaches our price (ask <= our bid), which in a
-    price-time-priority book implies every order at our price, including ours at
-    the back of the queue, has been executed. Exit as a taker (as above);
-  * no new entries in the last 60 s of a window; any open position is closed at
-    the last quote before the window end (flat at 16:00, and at 12:30 when tuning);
-  * fees: taker $0.0030/share per side (NASDAQ remove-liquidity fee), maker
-    rebate $0.0020/share (a lower-tier add-liquidity credit). SEC fee and FINRA
-    TAF on sales are not included (around $0.0001/share at these prices).
-PnL decomposition: "mid" = mid-to-mid PnL between the entry and exit fill states
-(pure signal edge, no spread), "spread" = at the actual quotes, "net" = spread - fees.
-"""
 import sys, os, json, time, argparse
 import numpy as np, pandas as pd
 from numba import njit
@@ -35,7 +6,7 @@ from sklearn.linear_model import LogisticRegression
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 _argv = sys.argv; sys.argv = [_argv[0], "data/features", "bench/imbalance"]
-import imbalance_study as S          # load(), features(), split constants
+import imbalance_study as S
 sys.argv = _argv
 
 NS = S.NS; US = 1000
@@ -101,7 +72,7 @@ def maker(ts, bp, ap, p, t0, t1, theta, lat, life, mode, hold, out):
         a = _idx_at(ts, i, ts[i] + lat)
         tc = ts[i] + life + lat
         f = -1; k = a + 1
-        if not ((side == 1 and ap[a] <= px) or (side == -1 and bp[a] >= px)):   # marketable on arrival: skip
+        if not ((side == 1 and ap[a] <= px) or (side == -1 and bp[a] >= px)):
             while k < n and ts[k] <= tc and ts[k] < t1:
                 if (side == 1 and ap[k] <= px) or (side == -1 and bp[k] >= px):
                     f = k; break

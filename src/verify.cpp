@@ -1,6 +1,3 @@
-// itch_verify: replays a file into FastBook and MapBook and checks that every
-// symbol's full-depth book (price, qty, order count per level) is identical,
-// at regular checkpoints and at the end.
 #include "book/book_handler.hpp"
 #include "book/fast_book.hpp"
 #include "book/map_book.hpp"

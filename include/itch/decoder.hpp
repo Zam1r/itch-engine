@@ -4,9 +4,6 @@
 
 namespace itch {
 
-// Handler concept: any type with on_*(Msg) members; defaults are no-ops via
-// NullHandler inheritance. Dispatch is a switch on the type byte, fully
-// inlined (CRTP-free; templates do the work).
 struct NullHandler {
   void on_system_event(SystemEvent) {}
   void on_stock_directory(StockDirectory) {}
@@ -22,11 +19,10 @@ struct NullHandler {
   void on_cross_trade(CrossTrade) {}
   void on_broken_trade(BrokenTrade) {}
   void on_noii(Noii) {}
-  void on_other(Header) {}   // Y L V W K J h N O
+  void on_other(Header) {}
   void on_unknown(Header) {}
 };
 
-// Decode one message payload (no length prefix). Returns false for unknown type.
 template <class H>
 inline bool dispatch(const uint8_t* p, H& h) {
   switch (char(p[0])) {
@@ -50,8 +46,6 @@ inline bool dispatch(const uint8_t* p, H& h) {
   }
 }
 
-// Iterates a buffer of length-prefixed messages (NASDAQ binary file framing:
-// 2-byte big-endian length + payload). Stops at a truncated tail.
 template <class H>
 inline size_t decode_buffer(const uint8_t* buf, size_t len, H& h) {
   size_t off = 0, n = 0;
@@ -64,4 +58,4 @@ inline size_t decode_buffer(const uint8_t* buf, size_t len, H& h) {
   return n;
 }
 
-} // namespace itch
+}

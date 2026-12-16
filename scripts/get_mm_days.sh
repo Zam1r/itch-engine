@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Builds the order-level event files for the market-making backtest (data/mm/<DATE>/*.mm) for the
-# 50 study symbols. Downloads each NASDAQ ITCH 5.0 sample day (4-6 GB gzip), replays it through
-# itch_mm_events, and deletes the raw files. Uses data/01302019.itch if it is already present.
+
 set -uo pipefail
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build build -j --target itch_mm_events >/dev/null || exit 1
 SYMS=$(tr -d ' \n' < data/symbols.txt)

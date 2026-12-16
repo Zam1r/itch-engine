@@ -1,21 +1,3 @@
-// itch_mm_events: replays a NASDAQ ITCH 5.0 file through FastBook and writes, for selected
-// symbols, an order-level event stream for the passive market-making backtest
-// (scripts/mm_backtest.py, bench/MARKET_MAKING.md).
-//
-//   itch_mm_events <file.itch> --symbols AAPL,MSFT,... --out <dir>
-//
-// One 48-byte record per regular-hours (09:30-16:00 ET) message of a tracked symbol that
-// executes or removes displayed shares (E, C, X, D, U-old), plus one per add (A, F, U-new)
-// that changes the top of book. Every record carries the top of book AFTER the message, so the
-// simulator can track exactly how many displayed shares are queued ahead of a hypothetical
-// order: those orders' priority timestamps (time of the add, or of the replace) are recorded.
-//
-// Record layout (little-endian):
-//   u64 ts_ns | u64 prio_ts_ns (priority time of the order hit; 0 for kind 0)
-//   u32 price (order's price, 1e-4 $) | u32 shares (executed / removed)
-//   u32 bid_px | u32 ask_px | u32 bid_qty | u32 ask_qty    (L1 after the message)
-//   u8 kind (0 = add that changed L1, 1 = execution, 2 = cancel/delete/replace-out)
-//   u8 side (0 bid, 1 ask) | u16 pad | u32 pad                 total 48 bytes
 #include "book/book_handler.hpp"
 #include "book/fast_book.hpp"
 #include <sys/mman.h>
@@ -69,7 +51,7 @@ struct H : book::BookHandler<book::FastBook> {
     std::string s = trim(m.stock());
     for (size_t i = 0; i < want.size(); ++i) if (want[i] == s) idx[m.locate()] = int(i);
   }
-  // emit after the book has been updated; kind 0 only if L1 changed
+
   void emit(uint16_t loc, uint64_t ts, uint8_t kind, uint8_t side, uint32_t px, uint32_t sh, uint64_t prio) {
     int i = idx[loc];
     L1 cur; b.best(loc, book::Bid, cur.bp, cur.bq); b.best(loc, book::Ask, cur.ap, cur.aq);
@@ -106,8 +88,8 @@ struct H : book::BookHandler<book::FastBook> {
     Base::on_replace(m); uint16_t loc = m.locate(); if (idx[loc] < 0) return;
     auto it = info.find(m.old_ref()); if (it == info.end()) { ++missing; return; }
     uint8_t s = it->second.side;
-    hit(loc, m.old_ref(), m.timestamp_ns(), 0, 2, true);           // old order leaves its queue
-    info[m.new_ref()] = OInfo{m.timestamp_ns(), m.price(), m.shares(), s};   // new one joins at the back
+    hit(loc, m.old_ref(), m.timestamp_ns(), 0, 2, true);
+    info[m.new_ref()] = OInfo{m.timestamp_ns(), m.price(), m.shares(), s};
   }
 };
 

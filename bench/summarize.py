@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Summarise bench/results/raw.jsonl -> bench/results.json (median/min/max of runs)."""
 import json, statistics as st, pathlib
 R = pathlib.Path("bench/results")
 rows = [json.loads(l) for l in open(R / "raw.jsonl")]

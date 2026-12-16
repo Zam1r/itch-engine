@@ -1,19 +1,3 @@
-// itch_features: replays a NASDAQ ITCH 5.0 file through FastBook and writes a
-// top-of-book event stream for selected symbols, for the order-book imbalance
-// study (scripts/imbalance_study.py, bench/IMBALANCE_STUDY.md).
-//
-//   itch_features <file.itch> --count <out.csv>
-//       per-symbol count of book messages (A/F/E/C/X/D/U) in regular hours
-//   itch_features <file.itch> --symbols AAPL,MSFT,... --out <dir>
-//       writes <dir>/<SYM>.bin: one fixed 64-byte record every time a tracked symbol's best bid/ask
-//       price or size changes during regular hours (09:30-16:00 ET)
-//
-// Record layout (little-endian, see scripts/imbalance_study.py):
-//   u64 ts_ns (since midnight ET) | u16 sym index | u16 pad | u32 pad
-//   u32 bid_px | u32 ask_px (1e-4 $) | u32 bid_qty[5] | u32 ask_qty[5]
-//   (levels beyond the book depth are 0); total 8+2+2+4+4+4+20+20 = 64 bytes.
-// Books are built from the first message of the file (pre-market included);
-// only emission is restricted to regular hours.
 #include "book/book_handler.hpp"
 #include "book/fast_book.hpp"
 #include <sys/mman.h>
@@ -28,8 +12,8 @@
 #include <string>
 #include <vector>
 
-static constexpr uint64_t kOpen = 34200ull * 1000000000ull;   // 09:30:00 ET
-static constexpr uint64_t kClose = 57600ull * 1000000000ull;  // 16:00:00 ET
+static constexpr uint64_t kOpen = 34200ull * 1000000000ull;
+static constexpr uint64_t kClose = 57600ull * 1000000000ull;
 
 struct Rec {
   uint64_t ts; uint16_t sym, pad0; uint32_t pad1;
@@ -47,7 +31,6 @@ struct Common : book::BookHandler<book::FastBook> {
   explicit Common(book::FastBook& b) : Base(b) { names = &nm; }
 };
 
-// Counting pass.
 struct CountH : Common {
   using Common::Common;
   std::vector<uint64_t> cnt = std::vector<uint64_t>(65536, 0);
@@ -61,9 +44,8 @@ struct CountH : Common {
   void on_replace(itch::OrderReplace m) { hit(m); }
 };
 
-// Emission pass: book update, then emit if the tracked symbol's L1 changed.
 struct EmitH : Common {
-  std::vector<int> idx = std::vector<int>(65536, -1);   // locate -> tracked index
+  std::vector<int> idx = std::vector<int>(65536, -1);
   std::vector<std::string> want;
   struct L1 { uint32_t bp = 0, ap = 0; uint64_t bq = 0, aq = 0; };
   std::vector<L1> last;
@@ -101,7 +83,7 @@ struct EmitH : Common {
     buf[i].push_back(r); ++emitted; ++per_sym[i];
     if (buf[i].size() == buf[i].capacity()) flush(i);
   }
-  // Execute/cancel/delete/replace carry the locate of the order's symbol.
+
   void on_add(itch::AddOrder m) { Common::on_add(m); after(m.locate(), m.timestamp_ns()); }
   void on_add_mpid(itch::AddOrderMPID m) { on_add(m); }
   void on_executed(itch::OrderExecuted m) { Common::on_executed(m); after(m.locate(), m.timestamp_ns()); }
@@ -124,7 +106,7 @@ int main(int argc, char** argv) {
   auto* p = static_cast<const uint8_t*>(mmap(nullptr, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0));
   if (p == MAP_FAILED) { std::perror("mmap"); return 1; }
   madvise(const_cast<uint8_t*>(p), st.st_size, MADV_SEQUENTIAL);
-  // Full day: up to several million live orders, so size the map at 2^25.
+
   auto bk = std::make_unique<book::FastBook>(1u << 23, 25, 512);
   if (countp) {
     auto h = std::make_unique<CountH>(*bk);

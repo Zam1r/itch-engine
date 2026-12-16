@@ -19,7 +19,7 @@ TEST_CASE("fast book basic add/execute/cancel/delete/replace") {
   b->remove(2);      CHECK(b->snapshot(1, Bid)[0] == LevelView{990, 10, 1});
   b->replace(4, 5, 20, 1005); CHECK(b->snapshot(1, Ask) == SideSnapshot{{1005, 20, 1}});
   CHECK(b->live_orders() == 2);
-  b->remove(999);  // unknown ref ignored
+  b->remove(999);
 }
 
 template <class B> static void apply(B& b, int op, uint16_t loc, uint64_t ref, uint64_t nref, Side s, uint32_t sh, uint32_t px) {
@@ -28,7 +28,7 @@ template <class B> static void apply(B& b, int op, uint16_t loc, uint64_t ref, u
 }
 
 TEST_CASE("fast book is equivalent to std::map baseline on random flow") {
-  // Small pool forces pool growth; small level reserve forces level growth.
+
   auto f = std::make_unique<FastBook>(64, 16, 2); auto m = std::make_unique<MapBook>();
   std::mt19937_64 rng(7); std::vector<std::pair<uint64_t, uint16_t>> live; uint64_t next = 1;
   for (int i = 0; i < 300000; ++i) {

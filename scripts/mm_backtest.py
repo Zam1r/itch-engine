@@ -1,37 +1,4 @@
 #!/usr/bin/env python3
-"""Passive quoting with the queue-imbalance signal: out-of-sample backtest (bench/MARKET_MAKING.md).
-
-Data: order-level event files from itch_mm_events (data/mm/<DATE>/<SYM>.mm), one record per
-execution / cancel / delete / replace of a tracked symbol, plus adds that change the top of book,
-each with the top of book after the message and the priority time of the order hit.
-
-Signal: the study's per-symbol logistic model on L1 imbalance I1 = (Qb-Qa)/(Qb+Qa), but fitted on
-the TRAINING days' mornings only (09:30-12:30 ET of 30 Jan and 27 Mar 2019) and then frozen.
-
-Strategy (per symbol, 100-share orders, inventory limit Q):
-  * signal state s = +1 if P(up) > theta, -1 if P(up) < 1 - theta, else 0;
-  * bid wanted if inventory < Q and (s = +1, or s = 0 and [neutral = both, or we are short]);
-    ask wanted symmetrically. A quote on the side the signal is against is pulled, even if it
-    was an inventory-reducing order. The naive maker ignores the signal (s = 0, neutral = both);
-  * orders are posted at the current best bid / ask; a quote that is no longer at the touch
-    because the touch improved is cancelled (and re-posted once the cancel has landed);
-  * inventory is reduced passively by the opposite quote; if inventory has been non-zero for
-    longer than the timeout, or at 15:59:50, the position is closed with a taker order;
-    no new inventory-increasing quotes after 15:59:00.
-Queue model (L3, exact for displayed orders, conservative):
-  * an order decided at t reaches the book at t + latency. If the touch on its side is no longer
-    at the order's price at that moment, the order is dropped. Otherwise it joins the BACK of the
-    queue: shares ahead = displayed shares at that price at arrival;
-  * executions and cancels of orders whose priority time is <= our arrival reduce the shares ahead
-    (exact order-by-order accounting from ITCH, no pro-rata assumption needed);
-  * we are filled when an order queued behind us is executed (price-time priority means we were
-    hit first), when an execution happens with nothing left ahead, when an execution on our side
-    prints at a worse price than ours, or when the opposite touch reaches our price;
-  * cancels take effect at decision + latency; fills in between count. Taker orders fill at the
-    opposite touch in force at decision + latency. Our own orders do not change the book.
-Fees: maker rebate R per passive share (0.002 assumed, 0 also reported), taker fee 0.003/share.
-PnL is marked to the mid; flat at the close, so final PnL = cash.
-"""
 import sys, os, json, time, argparse, itertools
 import numpy as np, pandas as pd
 from numba import njit
@@ -73,7 +40,7 @@ def simulate(ts, prio, px, sh, bp, ap, bq, aq, kind, side, p, use_signal, theta,
     spread_cap = 0.0; taker_cross = 0.0; inv_abs_time = 0.0; max_inv = 0; t_nonzero = 0.0
     nf = 0
     last_t = t0; cur_min = -1
-    pbp = 0; pap = 0; pbq = 0; paq = 0      # state before the current record
+    pbp = 0; pap = 0; pbq = 0; paq = 0
     i = 0
     while i < n and ts[i] < t0:
         pbp = bp[i]; pap = ap[i]; pbq = bq[i]; paq = aq[i]; i += 1
@@ -81,12 +48,12 @@ def simulate(ts, prio, px, sh, bp, ap, bq, aq, kind, side, p, use_signal, theta,
         T = ts[i]
         valid_prev = pbp > 0 and pap > pbp
         pmid = (pbp + pap) / 2.0
-        # inventory time stats
+
         dt = (T - last_t) / 1e9
         inv_abs_time += abs(inv) * dt
         if inv != 0: t_nonzero += dt
         last_t = T
-        # 1. timed transitions using the state before this record
+
         for k in range(2):
             if st[k] == 1 and tarr[k] <= T:
                 touch = pbp if k == 0 else pap
@@ -112,7 +79,7 @@ def simulate(ts, prio, px, sh, bp, ap, bq, aq, kind, side, p, use_signal, theta,
                 if 0 <= m < 390: tak_min[m] += q
                 inv = 0
             tk_at = INF
-        # 2. this record's effect on our resting orders
+
         k = side[i]
         filled_q = np.zeros(2, np.int64)
         if kind[i] != 0 and st[k] == 2:
@@ -144,14 +111,14 @@ def simulate(ts, prio, px, sh, bp, ap, bq, aq, kind, side, p, use_signal, theta,
             if orem[k] <= 0: st[k] = 0; canc[k] = INF
             if old == 0 or (old > 0) != (inv > 0): inv_since = T
             if abs(inv) > max_inv: max_inv = abs(inv)
-        # state after this record
+
         pbp = bp[i]; pap = ap[i]; pbq = bq[i]; paq = aq[i]
         valid = pbp > 0 and pap > pbp and pbq > 0 and paq > 0
         mid = (pbp + pap) / 2.0
         m = (T - OPEN_C) // 60_000_000_000
         if valid and 0 <= m < 390:
             eq_min[m] = cash + inv * mid / 1e4
-        # 3. decisions on the state after this record
+
         if valid:
             s = 0
             if use_signal:
@@ -183,7 +150,7 @@ def simulate(ts, prio, px, sh, bp, ap, bq, aq, kind, side, p, use_signal, theta,
                         if size > 0:
                             st[k] = 1; opx[k] = touch; orem[k] = size; tarr[k] = T + lat; canc[k] = INF
         i += 1
-    # anything still open (should not happen): close at the last state
+
     if inv != 0 and pbp > 0:
         q = abs(inv)
         if inv > 0: cash += pbp / 1e4 * q
@@ -198,7 +165,6 @@ OPEN_C = OPEN; NS_C = NS; SIZE_C = SIZE
 
 @njit(cache=True)
 def markouts(ts, bp, ap, fills, nf, h):
-    """sum over passive fills of side * (mid(t+h) - mid at fill) * q, in $"""
     tot = 0.0
     for j in range(nf):
         if fills[j, 4] != 1: continue
@@ -246,7 +212,7 @@ def run_one(d, cfg, lat_us, t0, t1):
     m0 = (t0 - OPEN) // (60 * NS)
     e = pd.Series(eq).ffill().fillna(0.0).to_numpy().copy()
     e[:m0] = 0.0
-    e[-1] = summ[0]                                   # flat at the close: final equity = cash
+    e[-1] = summ[0]
     mo = np.array([markouts(d["ts"], d["bp"], d["ap"], _FILLS, nf, NS), markouts(d["ts"], d["bp"], d["ap"], _FILLS, nf, 10 * NS)])
     return summ, e, pm, tm, mo
 
@@ -270,7 +236,6 @@ def net_of(summ_gross, pas, tak, rebate):
     return summ_gross + rebate * pas - TAKER_FEE * tak
 
 def aggregate(res, ncfg):
-    """totals per (cfg, lat): gross, pas, tak and the other summary fields"""
     agg = {}
     for sym, day, ci, lat, summ, e, pm, tm, mo in res:
         k = (ci, lat)

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Figures for bench/MARKET_MAKING.md from scripts/mm_backtest.py outputs."""
 import sys, os, json
 import numpy as np
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt

@@ -1,6 +1,3 @@
-// Naive baseline: std::map price levels holding std::list FIFOs, plus an
-// std::unordered_map from order ref to (symbol, side, price, list iterator).
-// Every add allocates (list node + hash node, sometimes a map node).
 #pragma once
 #include "book/common.hpp"
 #include <map>
