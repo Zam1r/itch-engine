@@ -1,0 +1,1325 @@
+{
+ "assumptions": {
+  "size_shares": 100,
+  "taker_fee_per_share": 0.003,
+  "maker_rebate_per_share": 0.002,
+  "thetas": [
+   0.55,
+   0.6,
+   0.65,
+   0.7,
+   0.75,
+   0.8,
+   0.85
+  ],
+  "exits": [
+   "next_move",
+   "hold_1s",
+   "hold_10s",
+   "hold_60s"
+  ],
+  "maker_lifetimes": [
+   "100ms",
+   "1s"
+  ],
+  "latencies_us": [
+   0,
+   10,
+   100,
+   1000
+  ],
+  "sharpe": "per-minute net PnL over the 12:30-16:00 test window(s), mean/sd*sqrt(252*390); 95% CI from a moving-block bootstrap of minutes (block 5 min, 2000 reps)",
+  "selection": "theta/exit/lifetime chosen per latency by total morning (09:30-12:30) net PnL over all days"
+ },
+ "days": {
+  "01302019": {
+   "symbols": 50,
+   "test_events": 15267300,
+   "test_accuracy_I1": 0.6353530093729736
+  },
+  "03272019": {
+   "symbols": 50,
+   "test_events": 15117964,
+   "test_accuracy_I1": 0.6417984591046784
+  },
+  "07302019": {
+   "symbols": 49,
+   "test_events": 7221196,
+   "test_accuracy_I1": 0.6548880545549518
+  },
+  "10302019": {
+   "symbols": 48,
+   "test_events": 8092964,
+   "test_accuracy_I1": 0.6413650178105327
+  }
+ },
+ "selected": {
+  "taker_0us": {
+   "params": {
+    "theta": 0.85,
+    "exit": "hold_60s",
+    "life": "-",
+    "morning_pnl_net": -5038.8,
+    "morning_trades": 5108
+   },
+   "per_day": {
+    "01302019": {
+     "trades": 870,
+     "shares_traded": 174000,
+     "notional_traded": 8784082.0,
+     "pnl_mid": 723.5,
+     "pnl_spread": -192.0,
+     "pnl_net": -714.0,
+     "fees": 521.9999999999998,
+     "cents_per_share_mid": 0.8316091954022988,
+     "cents_per_share_spread": -0.2206896551724138,
+     "cents_per_share_net": -0.8206896551724138,
+     "net_bp_of_notional": -0.8128339421239464,
+     "hit_rate_mid": 0.5287356321839081,
+     "hit_rate_net": 0.367816091954023,
+     "frac_touch_below_size": 0.49770114942528737,
+     "median_hold_ms": 59801.598624,
+     "sharpe_intraday_ann": -129.279351276292,
+     "sharpe_ci95": [
+      -188.41302293378374,
+      -77.29875868426258
+     ],
+     "pnl_net_ci95": [
+      -949.2449999999999,
+      -469.7750000000001
+     ],
+     "minutes": 210
+    },
+    "03272019": {
+     "trades": 2014,
+     "shares_traded": 402800,
+     "notional_traded": 28956293.0,
+     "pnl_mid": 1246.5,
+     "pnl_spread": -803.0,
+     "pnl_net": -2011.4,
+     "fees": 1208.3999999999996,
+     "cents_per_share_mid": 0.6189175769612711,
+     "cents_per_share_spread": -0.3987090367428004,
+     "cents_per_share_net": -0.9987090367428004,
+     "net_bp_of_notional": -0.6946331148120376,
+     "hit_rate_mid": 0.5248262164846077,
+     "hit_rate_net": 0.37189672293942405,
+     "frac_touch_below_size": 0.38381330685203574,
+     "median_hold_ms": 59840.82857,
+     "sharpe_intraday_ann": -300.9009682451545,
+     "sharpe_ci95": [
+      -358.4678512503014,
+      -254.10310457574107
+     ],
+     "pnl_net_ci95": [
+      -2254.21,
+      -1734.4350000000009
+     ],
+     "minutes": 210
+    },
+    "07302019": {
+     "trades": 1789,
+     "shares_traded": 357800,
+     "notional_traded": 23885572.0,
+     "pnl_mid": 942.5,
+     "pnl_spread": -868.0,
+     "pnl_net": -1941.3999999999999,
+     "fees": 1073.3999999999999,
+     "cents_per_share_mid": 0.5268306316377864,
+     "cents_per_share_spread": -0.48518725544997204,
+     "cents_per_share_net": -1.085187255449972,
+     "net_bp_of_notional": -0.8127919230906423,
+     "hit_rate_mid": 0.5075461151481274,
+     "hit_rate_net": 0.24762437115707098,
+     "frac_touch_below_size": 0.28954723309111235,
+     "median_hold_ms": 59699.244474,
+     "sharpe_intraday_ann": -392.91438682631036,
+     "sharpe_ci95": [
+      -477.05421491311944,
+      -335.6922150623561
+     ],
+     "pnl_net_ci95": [
+      -2185.015,
+      -1723.3899999999999
+     ],
+     "minutes": 210
+    },
+    "10302019": {
+     "trades": 1061,
+     "shares_traded": 212200,
+     "notional_traded": 10609331.0,
+     "pnl_mid": 525.5,
+     "pnl_spread": -569.0,
+     "pnl_net": -1205.6,
+     "fees": 636.5999999999999,
+     "cents_per_share_mid": 0.49528746465598494,
+     "cents_per_share_spread": -0.5362865221489161,
+     "cents_per_share_net": -1.136286522148916,
+     "net_bp_of_notional": -1.136358173762323,
+     "hit_rate_mid": 0.5202639019792649,
+     "hit_rate_net": 0.295004712535344,
+     "frac_touch_below_size": 0.32799245994344955,
+     "median_hold_ms": 59742.526716,
+     "sharpe_intraday_ann": -253.0385488317437,
+     "sharpe_ci95": [
+      -308.46282620268164,
+      -217.16886048518157
+     ],
+     "pnl_net_ci95": [
+      -1416.0049999999999,
+      -995.58
+     ],
+     "minutes": 210
+    }
+   },
+   "pooled": {
+    "trades": 5734,
+    "shares_traded": 1146800,
+    "notional_traded": 72235278.0,
+    "pnl_mid": 3438.0,
+    "pnl_spread": -2432.0,
+    "pnl_net": -5872.4,
+    "fees": 3440.3999999999996,
+    "cents_per_share_mid": 0.5995814440181374,
+    "cents_per_share_spread": -0.42413672828740845,
+    "cents_per_share_net": -1.0241367282874085,
+    "net_bp_of_notional": -0.8129545787862822,
+    "hit_rate_mid": 0.519183815835368,
+    "hit_rate_net": 0.31827694454133243,
+    "frac_touch_below_size": 0.3613533310080223,
+    "median_hold_ms": 59776.8601755,
+    "sharpe_intraday_ann": -253.98348958123603,
+    "sharpe_ci95": [
+     -284.5072669337021,
+     -225.20084637655674
+    ],
+    "pnl_net_ci95": [
+     -6441.53,
+     -5300.545
+    ],
+    "minutes": 840
+   }
+  },
+  "taker_10us": {
+   "params": {
+    "theta": 0.85,
+    "exit": "hold_60s",
+    "life": "-",
+    "morning_pnl_net": -5220.799999999999,
+    "morning_trades": 5108
+   },
+   "per_day": {
+    "01302019": {
+     "trades": 870,
+     "shares_traded": 174000,
+     "notional_traded": 8784100.0,
+     "pnl_mid": 706.5,
+     "pnl_spread": -224.0,
+     "pnl_net": -746.0,
+     "fees": 521.9999999999998,
+     "cents_per_share_mid": 0.8120689655172414,
+     "cents_per_share_spread": -0.2574712643678161,
+     "cents_per_share_net": -0.8574712643678161,
+     "net_bp_of_notional": -0.849261734269874,
+     "hit_rate_mid": 0.5287356321839081,
+     "hit_rate_net": 0.3632183908045977,
+     "frac_touch_below_size": 0.46436781609195404,
+     "median_hold_ms": 59801.5958625,
+     "sharpe_intraday_ann": -134.84425283000456,
+     "sharpe_ci95": [
+      -197.99560740736686,
+      -82.78889034081843
+     ],
+     "pnl_net_ci95": [
+      -992.6149999999999,
+      -494.39000000000016
+     ],
+     "minutes": 210
+    },
+    "03272019": {
+     "trades": 2014,
+     "shares_traded": 402800,
+     "notional_traded": 28956292.0,
+     "pnl_mid": 1227.0,
+     "pnl_spread": -840.0,
+     "pnl_net": -2048.4,
+     "fees": 1208.3999999999996,
+     "cents_per_share_mid": 0.6092353525322741,
+     "cents_per_share_spread": -0.4170804369414101,
+     "cents_per_share_net": -1.0170804369414101,
+     "net_bp_of_notional": -0.707411017957686,
+     "hit_rate_mid": 0.5248262164846077,
+     "hit_rate_net": 0.3689175769612711,
+     "frac_touch_below_size": 0.3669314796425025,
+     "median_hold_ms": 59840.82857,
+     "sharpe_intraday_ann": -306.5767802586911,
+     "sharpe_ci95": [
+      -365.5792467412791,
+      -258.5071080923324
+     ],
+     "pnl_net_ci95": [
+      -2278.07,
+      -1779.9850000000001
+     ],
+     "minutes": 210
+    },
+    "07302019": {
+     "trades": 1789,
+     "shares_traded": 357800,
+     "notional_traded": 23885544.0,
+     "pnl_mid": 911.0,
+     "pnl_spread": -926.0,
+     "pnl_net": -1999.4,
+     "fees": 1073.3999999999999,
+     "cents_per_share_mid": 0.5092230296254892,
+     "cents_per_share_spread": -0.5176076020122974,
+     "cents_per_share_net": -1.1176076020122974,
+     "net_bp_of_notional": -0.8370753456567704,
+     "hit_rate_mid": 0.5069871436556735,
+     "hit_rate_net": 0.24147568474007824,
+     "frac_touch_below_size": 0.2649524874231414,
+     "median_hold_ms": 59699.243345,
+     "sharpe_intraday_ann": -400.4836748134855,
+     "sharpe_ci95": [
+      -482.38023160248275,
+      -344.2264612282559
+     ],
+     "pnl_net_ci95": [
+      -2265.6,
+      -1777.17
+     ],
+     "minutes": 210
+    },
+    "10302019": {
+     "trades": 1061,
+     "shares_traded": 212200,
+     "notional_traded": 10609310.0,
+     "pnl_mid": 509.0,
+     "pnl_spread": -600.0,
+     "pnl_net": -1236.6,
+     "fees": 636.5999999999999,
+     "cents_per_share_mid": 0.47973609802073514,
+     "cents_per_share_spread": -0.5655042412818096,
+     "cents_per_share_net": -1.1655042412818095,
+     "net_bp_of_notional": -1.1655800424344278,
+     "hit_rate_mid": 0.5202639019792649,
+     "hit_rate_net": 0.28934967012252594,
+     "frac_touch_below_size": 0.3110273327049953,
+     "median_hold_ms": 59742.526716,
+     "sharpe_intraday_ann": -257.4487454260653,
+     "sharpe_ci95": [
+      -313.01428274572663,
+      -221.0454790969277
+     ],
+     "pnl_net_ci95": [
+      -1464.1999999999998,
+      -1040.195
+     ],
+     "minutes": 210
+    }
+   },
+   "pooled": {
+    "trades": 5734,
+    "shares_traded": 1146800,
+    "notional_traded": 72235246.0,
+    "pnl_mid": 3353.5,
+    "pnl_spread": -2590.0,
+    "pnl_net": -6030.4,
+    "fees": 3440.3999999999996,
+    "cents_per_share_mid": 0.5848447854900592,
+    "cents_per_share_spread": -0.4516916637600279,
+    "cents_per_share_net": -1.051691663760028,
+    "net_bp_of_notional": -0.8348279176622448,
+    "hit_rate_mid": 0.519009417509592,
+    "hit_rate_net": 0.3135681897453784,
+    "frac_touch_below_size": 0.33955354028601326,
+    "median_hold_ms": 59776.859528,
+    "sharpe_intraday_ann": -259.59834546823987,
+    "sharpe_ci95": [
+     -290.80955149770034,
+     -228.8813824438794
+    ],
+    "pnl_net_ci95": [
+     -6658.405,
+     -5456.695
+    ],
+    "minutes": 840
+   }
+  },
+  "taker_100us": {
+   "params": {
+    "theta": 0.85,
+    "exit": "hold_60s",
+    "life": "-",
+    "morning_pnl_net": -6144.799999999999,
+    "morning_trades": 5108
+   },
+   "per_day": {
+    "01302019": {
+     "trades": 870,
+     "shares_traded": 174000,
+     "notional_traded": 8784184.0,
+     "pnl_mid": 594.0,
+     "pnl_spread": -376.0,
+     "pnl_net": -898.0,
+     "fees": 521.9999999999998,
+     "cents_per_share_mid": 0.6827586206896552,
+     "cents_per_share_spread": -0.432183908045977,
+     "cents_per_share_net": -1.032183908045977,
+     "net_bp_of_notional": -1.022291882774769,
+     "hit_rate_mid": 0.5103448275862069,
+     "hit_rate_net": 0.32873563218390806,
+     "frac_touch_below_size": 0.3367816091954023,
+     "median_hold_ms": 59801.552383,
+     "sharpe_intraday_ann": -163.25375354795898,
+     "sharpe_ci95": [
+      -232.5140758382358,
+      -107.80220373247847
+     ],
+     "pnl_net_ci95": [
+      -1132.6399999999999,
+      -658.8000000000001
+     ],
+     "minutes": 210
+    },
+    "03272019": {
+     "trades": 2014,
+     "shares_traded": 402800,
+     "notional_traded": 28956262.0,
+     "pnl_mid": 1034.5,
+     "pnl_spread": -1108.0,
+     "pnl_net": -2316.4,
+     "fees": 1208.3999999999996,
+     "cents_per_share_mid": 0.5136544190665343,
+     "cents_per_share_spread": -0.5501489572989077,
+     "cents_per_share_net": -1.1501489572989076,
+     "net_bp_of_notional": -0.7999651336211836,
+     "hit_rate_mid": 0.5198609731876862,
+     "hit_rate_net": 0.3500496524329692,
+     "frac_touch_below_size": 0.2740814299900695,
+     "median_hold_ms": 59840.785112,
+     "sharpe_intraday_ann": -342.6597555338298,
+     "sharpe_ci95": [
+      -409.81876683535995,
+      -290.69338636088247
+     ],
+     "pnl_net_ci95": [
+      -2562.6500000000005,
+      -2029.79
+     ],
+     "minutes": 210
+    },
+    "07302019": {
+     "trades": 1789,
+     "shares_traded": 357800,
+     "notional_traded": 23885442.0,
+     "pnl_mid": 691.5,
+     "pnl_spread": -1242.0,
+     "pnl_net": -2315.4,
+     "fees": 1073.3999999999999,
+     "cents_per_share_mid": 0.3865287870318614,
+     "cents_per_share_spread": -0.694242593627725,
+     "cents_per_share_net": -1.294242593627725,
+     "net_bp_of_notional": -0.9693770791430194,
+     "hit_rate_mid": 0.4857462269424259,
+     "hit_rate_net": 0.21688093907210731,
+     "frac_touch_below_size": 0.15371716042481834,
+     "median_hold_ms": 59699.51096,
+     "sharpe_intraday_ann": -454.37246770598176,
+     "sharpe_ci95": [
+      -542.2572705553797,
+      -394.2792143202565
+     ],
+     "pnl_net_ci95": [
+      -2566.4150000000004,
+      -2080.185
+     ],
+     "minutes": 210
+    },
+    "10302019": {
+     "trades": 1061,
+     "shares_traded": 212200,
+     "notional_traded": 10609219.0,
+     "pnl_mid": 390.5,
+     "pnl_spread": -769.0,
+     "pnl_net": -1405.6,
+     "fees": 636.5999999999999,
+     "cents_per_share_mid": 0.36804901036757776,
+     "cents_per_share_spread": -0.7247879359095193,
+     "cents_per_share_net": -1.3247879359095194,
+     "net_bp_of_notional": -1.3248854604660343,
+     "hit_rate_mid": 0.5070688030160226,
+     "hit_rate_net": 0.2639019792648445,
+     "frac_touch_below_size": 0.21206409048067862,
+     "median_hold_ms": 59742.574914,
+     "sharpe_intraday_ann": -288.99496069418115,
+     "sharpe_ci95": [
+      -357.9311945775746,
+      -249.44430749666586
+     ],
+     "pnl_net_ci95": [
+      -1632.03,
+      -1190.9500000000003
+     ],
+     "minutes": 210
+    }
+   },
+   "pooled": {
+    "trades": 5734,
+    "shares_traded": 1146800,
+    "notional_traded": 72235107.0,
+    "pnl_mid": 2710.5,
+    "pnl_spread": -3495.0,
+    "pnl_net": -6935.4,
+    "fees": 3440.3999999999996,
+    "cents_per_share_mid": 0.47270666201604467,
+    "cents_per_share_spread": -0.6095221485873735,
+    "cents_per_share_net": -1.2095221485873735,
+    "net_bp_of_notional": -0.9601148649229522,
+    "hit_rate_mid": 0.5054063480990583,
+    "hit_rate_net": 0.28932682246250435,
+    "frac_touch_below_size": 0.2345657481688176,
+    "median_hold_ms": 59777.1074305,
+    "sharpe_intraday_ann": -292.81579983877816,
+    "sharpe_ci95": [
+     -325.7978661438799,
+     -264.0623007226853
+    ],
+    "pnl_net_ci95": [
+     -7564.815,
+     -6340.505000000001
+    ],
+    "minutes": 840
+   }
+  },
+  "taker_1000us": {
+   "params": {
+    "theta": 0.85,
+    "exit": "hold_60s",
+    "life": "-",
+    "morning_pnl_net": -7039.799999999999,
+    "morning_trades": 5108
+   },
+   "per_day": {
+    "01302019": {
+     "trades": 870,
+     "shares_traded": 174000,
+     "notional_traded": 8784255.0,
+     "pnl_mid": 373.5,
+     "pnl_spread": -571.0,
+     "pnl_net": -1093.0,
+     "fees": 521.9999999999998,
+     "cents_per_share_mid": 0.42931034482758623,
+     "cents_per_share_spread": -0.6563218390804598,
+     "cents_per_share_net": -1.2563218390804598,
+     "net_bp_of_notional": -1.244271711146819,
+     "hit_rate_mid": 0.46551724137931033,
+     "hit_rate_net": 0.3045977011494253,
+     "frac_touch_below_size": 0.19655172413793104,
+     "median_hold_ms": 59804.333021,
+     "sharpe_intraday_ann": -197.5592896148384,
+     "sharpe_ci95": [
+      -269.2769355392398,
+      -141.30651676970348
+     ],
+     "pnl_net_ci95": [
+      -1332.85,
+      -861.1600000000003
+     ],
+     "minutes": 210
+    },
+    "03272019": {
+     "trades": 2014,
+     "shares_traded": 402800,
+     "notional_traded": 28956212.0,
+     "pnl_mid": 649.0,
+     "pnl_spread": -1456.0,
+     "pnl_net": -2664.4,
+     "fees": 1208.3999999999996,
+     "cents_per_share_mid": 0.32224428997020854,
+     "cents_per_share_spread": -0.7229394240317776,
+     "cents_per_share_net": -1.3229394240317776,
+     "net_bp_of_notional": -0.9201479806820035,
+     "hit_rate_mid": 0.4915590863952334,
+     "hit_rate_net": 0.3272095332671301,
+     "frac_touch_below_size": 0.18967229394240318,
+     "median_hold_ms": 59841.0505935,
+     "sharpe_intraday_ann": -386.6462705131549,
+     "sharpe_ci95": [
+      -456.1075841202539,
+      -331.3079400081297
+     ],
+     "pnl_net_ci95": [
+      -2909.6700000000005,
+      -2386.185
+     ],
+     "minutes": 210
+    },
+    "07302019": {
+     "trades": 1789,
+     "shares_traded": 357800,
+     "notional_traded": 23885371.0,
+     "pnl_mid": 341.5,
+     "pnl_spread": -1531.0,
+     "pnl_net": -2604.4,
+     "fees": 1073.3999999999999,
+     "cents_per_share_mid": 0.19088876467300167,
+     "cents_per_share_spread": -0.8557853549468977,
+     "cents_per_share_net": -1.4557853549468978,
+     "net_bp_of_notional": -1.0903745225477135,
+     "hit_rate_mid": 0.42984907769703745,
+     "hit_rate_net": 0.19396310788149804,
+     "frac_touch_below_size": 0.08775852431525992,
+     "median_hold_ms": 59703.082421,
+     "sharpe_intraday_ann": -504.9030568019472,
+     "sharpe_ci95": [
+      -595.9644175754642,
+      -446.2048122088735
+     ],
+     "pnl_net_ci95": [
+      -2863.86,
+      -2374.5850000000005
+     ],
+     "minutes": 210
+    },
+    "10302019": {
+     "trades": 1061,
+     "shares_traded": 212200,
+     "notional_traded": 10609134.0,
+     "pnl_mid": 160.0,
+     "pnl_spread": -964.0,
+     "pnl_net": -1600.6000000000001,
+     "fees": 636.5999999999999,
+     "cents_per_share_mid": 0.15080113100848255,
+     "cents_per_share_spread": -0.9085768143261075,
+     "cents_per_share_net": -1.5085768143261074,
+     "net_bp_of_notional": -1.5086999560944372,
+     "hit_rate_mid": 0.4524033930254477,
+     "hit_rate_net": 0.2290292177191329,
+     "frac_touch_below_size": 0.12064090480678605,
+     "median_hold_ms": 59743.231413,
+     "sharpe_intraday_ann": -327.5051010302869,
+     "sharpe_ci95": [
+      -397.5461130556314,
+      -285.14687768867367
+     ],
+     "pnl_net_ci95": [
+      -1824.0150000000003,
+      -1392.7749999999999
+     ],
+     "minutes": 210
+    }
+   },
+   "pooled": {
+    "trades": 5734,
+    "shares_traded": 1146800,
+    "notional_traded": 72234972.0,
+    "pnl_mid": 1524.0,
+    "pnl_spread": -4522.0,
+    "pnl_net": -7962.4,
+    "fees": 3440.3999999999996,
+    "cents_per_share_mid": 0.26578304848273454,
+    "cents_per_share_spread": -0.7886292291594,
+    "cents_per_share_net": -1.3886292291594,
+    "net_bp_of_notional": -1.1022915603815835,
+    "hit_rate_mid": 0.4611091733519358,
+    "hit_rate_net": 0.26403906522497383,
+    "frac_touch_below_size": 0.1461457970003488,
+    "median_hold_ms": 59777.744204,
+    "sharpe_intraday_ann": -329.0943274186893,
+    "sharpe_ci95": [
+     -365.8474537499078,
+     -296.6925999096743
+    ],
+    "pnl_net_ci95": [
+     -8614.865,
+     -7336.95
+    ],
+    "minutes": 840
+   }
+  },
+  "maker_0us": {
+   "params": {
+    "theta": 0.85,
+    "exit": "hold_60s",
+    "life": "100ms",
+    "morning_pnl_net": -396.99999999999994,
+    "morning_trades": 250
+   },
+   "per_day": {
+    "01302019": {
+     "trades": 52,
+     "shares_traded": 10400,
+     "notional_traded": 504626.0,
+     "pnl_mid": 68.5,
+     "pnl_spread": 10.0,
+     "pnl_net": 4.799999999999996,
+     "fees": 5.200000000000003,
+     "cents_per_share_mid": 1.3173076923076923,
+     "cents_per_share_spread": 0.19230769230769232,
+     "cents_per_share_net": 0.09230769230769223,
+     "net_bp_of_notional": 0.09511995022055932,
+     "hit_rate_mid": 0.5769230769230769,
+     "hit_rate_net": 0.4423076923076923,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59746.4701475,
+     "sharpe_intraday_ann": 4.863060055408912,
+     "sharpe_ci95": [
+      -24.142852878475694,
+      33.116568651670214
+     ],
+     "pnl_net_ci95": [
+      -19.900000000000006,
+      34.69999999999999
+     ],
+     "minutes": 210
+    },
+    "03272019": {
+     "trades": 37,
+     "shares_traded": 7400,
+     "notional_traded": 648061.0,
+     "pnl_mid": -9.0,
+     "pnl_spread": -47.0,
+     "pnl_net": -50.699999999999996,
+     "fees": 3.6999999999999957,
+     "cents_per_share_mid": -0.24324324324324326,
+     "cents_per_share_spread": -1.2702702702702702,
+     "cents_per_share_net": -1.3702702702702703,
+     "net_bp_of_notional": -0.7823337617909424,
+     "hit_rate_mid": 0.43243243243243246,
+     "hit_rate_net": 0.35135135135135137,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59839.077847,
+     "sharpe_intraday_ann": -38.5751107801639,
+     "sharpe_ci95": [
+      -77.42717261977533,
+      -2.446301036818389
+     ],
+     "pnl_net_ci95": [
+      -113.6,
+      -0.09750000000001156
+     ],
+     "minutes": 210
+    },
+    "07302019": {
+     "trades": 21,
+     "shares_traded": 4200,
+     "notional_traded": 194370.0,
+     "pnl_mid": 1.0,
+     "pnl_spread": -20.0,
+     "pnl_net": -22.1,
+     "fees": 2.0999999999999983,
+     "cents_per_share_mid": 0.047619047619047616,
+     "cents_per_share_spread": -0.9523809523809523,
+     "cents_per_share_net": -1.0523809523809524,
+     "net_bp_of_notional": -1.1370067397232082,
+     "hit_rate_mid": 0.3333333333333333,
+     "hit_rate_net": 0.23809523809523808,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59682.783171,
+     "sharpe_intraday_ann": -24.738209091059137,
+     "sharpe_ci95": [
+      -63.49971442275194,
+      11.970920139516435
+     ],
+     "pnl_net_ci95": [
+      -46.802499999999995,
+      10.600000000000005
+     ],
+     "minutes": 210
+    },
+    "10302019": {
+     "trades": 35,
+     "shares_traded": 7000,
+     "notional_traded": 304388.0,
+     "pnl_mid": 4.5,
+     "pnl_spread": -32.0,
+     "pnl_net": -35.5,
+     "fees": 3.4999999999999996,
+     "cents_per_share_mid": 0.12857142857142856,
+     "cents_per_share_spread": -0.9142857142857143,
+     "cents_per_share_net": -1.0142857142857142,
+     "net_bp_of_notional": -1.1662746231783119,
+     "hit_rate_mid": 0.42857142857142855,
+     "hit_rate_net": 0.22857142857142856,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59863.772347,
+     "sharpe_intraday_ann": -36.25847098662801,
+     "sharpe_ci95": [
+      -64.63859908537013,
+      6.200569422634661
+     ],
+     "pnl_net_ci95": [
+      -76.60499999999999,
+      2.9000000000000004
+     ],
+     "minutes": 210
+    }
+   },
+   "pooled": {
+    "trades": 145,
+    "shares_traded": 29000,
+    "notional_traded": 1651445.0,
+    "pnl_mid": 65.0,
+    "pnl_spread": -89.0,
+    "pnl_net": -103.49999999999999,
+    "fees": 14.499999999999996,
+    "cents_per_share_mid": 0.4482758620689655,
+    "cents_per_share_spread": -0.6137931034482759,
+    "cents_per_share_net": -0.7137931034482757,
+    "net_bp_of_notional": -0.6267238690964578,
+    "hit_rate_mid": 0.4689655172413793,
+    "hit_rate_net": 0.33793103448275863,
+    "frac_touch_below_size": 0.0,
+    "median_hold_ms": 59768.657615,
+    "sharpe_intraday_ann": -24.506085666491998,
+    "sharpe_ci95": [
+     -41.2920079197546,
+     -4.362568628118995
+    ],
+    "pnl_net_ci95": [
+     -180.90749999999997,
+     -23.095000000000024
+    ],
+    "minutes": 840
+   }
+  },
+  "maker_10us": {
+   "params": {
+    "theta": 0.85,
+    "exit": "hold_60s",
+    "life": "100ms",
+    "morning_pnl_net": -396.99999999999994,
+    "morning_trades": 250
+   },
+   "per_day": {
+    "01302019": {
+     "trades": 52,
+     "shares_traded": 10400,
+     "notional_traded": 504626.0,
+     "pnl_mid": 68.5,
+     "pnl_spread": 10.0,
+     "pnl_net": 4.799999999999996,
+     "fees": 5.200000000000003,
+     "cents_per_share_mid": 1.3173076923076923,
+     "cents_per_share_spread": 0.19230769230769232,
+     "cents_per_share_net": 0.09230769230769223,
+     "net_bp_of_notional": 0.09511995022055932,
+     "hit_rate_mid": 0.5769230769230769,
+     "hit_rate_net": 0.4423076923076923,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59746.4701475,
+     "sharpe_intraday_ann": 4.863060055408912,
+     "sharpe_ci95": [
+      -24.925677933745682,
+      33.15632865165566
+     ],
+     "pnl_net_ci95": [
+      -20.505,
+      33.90499999999997
+     ],
+     "minutes": 210
+    },
+    "03272019": {
+     "trades": 37,
+     "shares_traded": 7400,
+     "notional_traded": 648061.0,
+     "pnl_mid": -9.0,
+     "pnl_spread": -47.0,
+     "pnl_net": -50.699999999999996,
+     "fees": 3.6999999999999957,
+     "cents_per_share_mid": -0.24324324324324326,
+     "cents_per_share_spread": -1.2702702702702702,
+     "cents_per_share_net": -1.3702702702702703,
+     "net_bp_of_notional": -0.7823337617909424,
+     "hit_rate_mid": 0.43243243243243246,
+     "hit_rate_net": 0.35135135135135137,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59839.077847,
+     "sharpe_intraday_ann": -38.5751107801639,
+     "sharpe_ci95": [
+      -78.32900122836426,
+      -2.4535995012944034
+     ],
+     "pnl_net_ci95": [
+      -113.49999999999999,
+      0.3149999999999236
+     ],
+     "minutes": 210
+    },
+    "07302019": {
+     "trades": 21,
+     "shares_traded": 4200,
+     "notional_traded": 194370.0,
+     "pnl_mid": 1.0,
+     "pnl_spread": -20.0,
+     "pnl_net": -22.1,
+     "fees": 2.0999999999999983,
+     "cents_per_share_mid": 0.047619047619047616,
+     "cents_per_share_spread": -0.9523809523809523,
+     "cents_per_share_net": -1.0523809523809524,
+     "net_bp_of_notional": -1.1370067397232082,
+     "hit_rate_mid": 0.3333333333333333,
+     "hit_rate_net": 0.23809523809523808,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59682.783171,
+     "sharpe_intraday_ann": -24.738209091059137,
+     "sharpe_ci95": [
+      -61.97660306369812,
+      11.998186142288098
+     ],
+     "pnl_net_ci95": [
+      -46.099999999999994,
+      10.304999999999977
+     ],
+     "minutes": 210
+    },
+    "10302019": {
+     "trades": 35,
+     "shares_traded": 7000,
+     "notional_traded": 304388.0,
+     "pnl_mid": 4.5,
+     "pnl_spread": -32.0,
+     "pnl_net": -35.5,
+     "fees": 3.4999999999999996,
+     "cents_per_share_mid": 0.12857142857142856,
+     "cents_per_share_spread": -0.9142857142857143,
+     "cents_per_share_net": -1.0142857142857142,
+     "net_bp_of_notional": -1.1662746231783119,
+     "hit_rate_mid": 0.42857142857142855,
+     "hit_rate_net": 0.22857142857142856,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59863.772347,
+     "sharpe_intraday_ann": -36.25847098662801,
+     "sharpe_ci95": [
+      -62.338825163582214,
+      3.852564245195318
+     ],
+     "pnl_net_ci95": [
+      -77.02,
+      3.904999999999974
+     ],
+     "minutes": 210
+    }
+   },
+   "pooled": {
+    "trades": 145,
+    "shares_traded": 29000,
+    "notional_traded": 1651445.0,
+    "pnl_mid": 65.0,
+    "pnl_spread": -89.0,
+    "pnl_net": -103.49999999999999,
+    "fees": 14.499999999999996,
+    "cents_per_share_mid": 0.4482758620689655,
+    "cents_per_share_spread": -0.6137931034482759,
+    "cents_per_share_net": -0.7137931034482757,
+    "net_bp_of_notional": -0.6267238690964578,
+    "hit_rate_mid": 0.4689655172413793,
+    "hit_rate_net": 0.33793103448275863,
+    "frac_touch_below_size": 0.0,
+    "median_hold_ms": 59768.657615,
+    "sharpe_intraday_ann": -24.506085666491998,
+    "sharpe_ci95": [
+     -42.559108529918774,
+     -5.3307337187848205
+    ],
+    "pnl_net_ci95": [
+     -190.0075,
+     -21.487500000000054
+    ],
+    "minutes": 840
+   }
+  },
+  "maker_100us": {
+   "params": {
+    "theta": 0.85,
+    "exit": "hold_60s",
+    "life": "100ms",
+    "morning_pnl_net": -396.99999999999994,
+    "morning_trades": 250
+   },
+   "per_day": {
+    "01302019": {
+     "trades": 52,
+     "shares_traded": 10400,
+     "notional_traded": 504626.0,
+     "pnl_mid": 68.5,
+     "pnl_spread": 10.0,
+     "pnl_net": 4.799999999999996,
+     "fees": 5.200000000000003,
+     "cents_per_share_mid": 1.3173076923076923,
+     "cents_per_share_spread": 0.19230769230769232,
+     "cents_per_share_net": 0.09230769230769223,
+     "net_bp_of_notional": 0.09511995022055932,
+     "hit_rate_mid": 0.5769230769230769,
+     "hit_rate_net": 0.4423076923076923,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59746.4701475,
+     "sharpe_intraday_ann": 4.863060055408912,
+     "sharpe_ci95": [
+      -24.91809465568925,
+      33.496035471900015
+     ],
+     "pnl_net_ci95": [
+      -20.800000000000004,
+      33.20499999999997
+     ],
+     "minutes": 210
+    },
+    "03272019": {
+     "trades": 37,
+     "shares_traded": 7400,
+     "notional_traded": 648061.0,
+     "pnl_mid": -9.0,
+     "pnl_spread": -47.0,
+     "pnl_net": -50.699999999999996,
+     "fees": 3.6999999999999957,
+     "cents_per_share_mid": -0.24324324324324326,
+     "cents_per_share_spread": -1.2702702702702702,
+     "cents_per_share_net": -1.3702702702702703,
+     "net_bp_of_notional": -0.7823337617909424,
+     "hit_rate_mid": 0.43243243243243246,
+     "hit_rate_net": 0.35135135135135137,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59839.077847,
+     "sharpe_intraday_ann": -38.5751107801639,
+     "sharpe_ci95": [
+      -78.85104009859508,
+      -1.9020544852345107
+     ],
+     "pnl_net_ci95": [
+      -113.10749999999999,
+      -2.4975000000000085
+     ],
+     "minutes": 210
+    },
+    "07302019": {
+     "trades": 21,
+     "shares_traded": 4200,
+     "notional_traded": 194370.0,
+     "pnl_mid": 1.0,
+     "pnl_spread": -20.0,
+     "pnl_net": -22.1,
+     "fees": 2.0999999999999983,
+     "cents_per_share_mid": 0.047619047619047616,
+     "cents_per_share_spread": -0.9523809523809523,
+     "cents_per_share_net": -1.0523809523809524,
+     "net_bp_of_notional": -1.1370067397232082,
+     "hit_rate_mid": 0.3333333333333333,
+     "hit_rate_net": 0.23809523809523808,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59682.783171,
+     "sharpe_intraday_ann": -24.738209091059137,
+     "sharpe_ci95": [
+      -62.18518298608107,
+      11.998732792524006
+     ],
+     "pnl_net_ci95": [
+      -46.4,
+      10.214999999999922
+     ],
+     "minutes": 210
+    },
+    "10302019": {
+     "trades": 35,
+     "shares_traded": 7000,
+     "notional_traded": 304388.0,
+     "pnl_mid": 4.5,
+     "pnl_spread": -32.0,
+     "pnl_net": -35.5,
+     "fees": 3.4999999999999996,
+     "cents_per_share_mid": 0.12857142857142856,
+     "cents_per_share_spread": -0.9142857142857143,
+     "cents_per_share_net": -1.0142857142857142,
+     "net_bp_of_notional": -1.1662746231783119,
+     "hit_rate_mid": 0.42857142857142855,
+     "hit_rate_net": 0.22857142857142856,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59863.772347,
+     "sharpe_intraday_ann": -36.25847098662801,
+     "sharpe_ci95": [
+      -64.14244136407363,
+      3.6015041448566736
+     ],
+     "pnl_net_ci95": [
+      -77.405,
+      3.6074999999999604
+     ],
+     "minutes": 210
+    }
+   },
+   "pooled": {
+    "trades": 145,
+    "shares_traded": 29000,
+    "notional_traded": 1651445.0,
+    "pnl_mid": 65.0,
+    "pnl_spread": -89.0,
+    "pnl_net": -103.49999999999999,
+    "fees": 14.499999999999996,
+    "cents_per_share_mid": 0.4482758620689655,
+    "cents_per_share_spread": -0.6137931034482759,
+    "cents_per_share_net": -0.7137931034482757,
+    "net_bp_of_notional": -0.6267238690964578,
+    "hit_rate_mid": 0.4689655172413793,
+    "hit_rate_net": 0.33793103448275863,
+    "frac_touch_below_size": 0.0,
+    "median_hold_ms": 59768.657615,
+    "sharpe_intraday_ann": -24.506085666491998,
+    "sharpe_ci95": [
+     -42.13930747763139,
+     -5.163384806320222
+    ],
+    "pnl_net_ci95": [
+     -185.10500000000002,
+     -23.580000000000098
+    ],
+    "minutes": 840
+   }
+  },
+  "maker_1000us": {
+   "params": {
+    "theta": 0.85,
+    "exit": "hold_60s",
+    "life": "100ms",
+    "morning_pnl_net": -379.9999999999999,
+    "morning_trades": 240
+   },
+   "per_day": {
+    "01302019": {
+     "trades": 52,
+     "shares_traded": 10400,
+     "notional_traded": 504625.0,
+     "pnl_mid": 67.5,
+     "pnl_spread": 7.0,
+     "pnl_net": 1.7999999999999963,
+     "fees": 5.200000000000003,
+     "cents_per_share_mid": 1.2980769230769231,
+     "cents_per_share_spread": 0.1346153846153846,
+     "cents_per_share_net": 0.03461538461538454,
+     "net_bp_of_notional": 0.03567005201882579,
+     "hit_rate_mid": 0.5769230769230769,
+     "hit_rate_net": 0.4423076923076923,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59746.4701475,
+     "sharpe_intraday_ann": 1.9364001133891715,
+     "sharpe_ci95": [
+      -27.23250139847835,
+      31.722655749760214
+     ],
+     "pnl_net_ci95": [
+      -23.20500000000001,
+      26.502499999999984
+     ],
+     "minutes": 210
+    },
+    "03272019": {
+     "trades": 37,
+     "shares_traded": 7400,
+     "notional_traded": 648061.0,
+     "pnl_mid": -9.0,
+     "pnl_spread": -47.0,
+     "pnl_net": -50.699999999999996,
+     "fees": 3.6999999999999957,
+     "cents_per_share_mid": -0.24324324324324326,
+     "cents_per_share_spread": -1.2702702702702702,
+     "cents_per_share_net": -1.3702702702702703,
+     "net_bp_of_notional": -0.7823337617909424,
+     "hit_rate_mid": 0.43243243243243246,
+     "hit_rate_net": 0.35135135135135137,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59844.740164,
+     "sharpe_intraday_ann": -38.5751107801639,
+     "sharpe_ci95": [
+      -78.48374282765536,
+      -2.899838432612248
+     ],
+     "pnl_net_ci95": [
+      -111.40749999999998,
+      0.40249999999999203
+     ],
+     "minutes": 210
+    },
+    "07302019": {
+     "trades": 21,
+     "shares_traded": 4200,
+     "notional_traded": 194370.0,
+     "pnl_mid": 1.0,
+     "pnl_spread": -20.0,
+     "pnl_net": -22.1,
+     "fees": 2.0999999999999983,
+     "cents_per_share_mid": 0.047619047619047616,
+     "cents_per_share_spread": -0.9523809523809523,
+     "cents_per_share_net": -1.0523809523809524,
+     "net_bp_of_notional": -1.1370067397232082,
+     "hit_rate_mid": 0.3333333333333333,
+     "hit_rate_net": 0.23809523809523808,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59682.783171,
+     "sharpe_intraday_ann": -24.738209091059137,
+     "sharpe_ci95": [
+      -61.51371161716315,
+      12.207305388511767
+     ],
+     "pnl_net_ci95": [
+      -45.599999999999994,
+      10.402499999999993
+     ],
+     "minutes": 210
+    },
+    "10302019": {
+     "trades": 35,
+     "shares_traded": 7000,
+     "notional_traded": 304388.0,
+     "pnl_mid": 4.5,
+     "pnl_spread": -32.0,
+     "pnl_net": -35.5,
+     "fees": 3.4999999999999996,
+     "cents_per_share_mid": 0.12857142857142856,
+     "cents_per_share_spread": -0.9142857142857143,
+     "cents_per_share_net": -1.0142857142857142,
+     "net_bp_of_notional": -1.1662746231783119,
+     "hit_rate_mid": 0.42857142857142855,
+     "hit_rate_net": 0.22857142857142856,
+     "frac_touch_below_size": 0.0,
+     "median_hold_ms": 59863.772347,
+     "sharpe_intraday_ann": -36.25847098662801,
+     "sharpe_ci95": [
+      -64.7033563463501,
+      4.160596062398322
+     ],
+     "pnl_net_ci95": [
+      -78.4025,
+      3.619999999999891
+     ],
+     "minutes": 210
+    }
+   },
+   "pooled": {
+    "trades": 145,
+    "shares_traded": 29000,
+    "notional_traded": 1651444.0,
+    "pnl_mid": 64.0,
+    "pnl_spread": -92.0,
+    "pnl_net": -106.49999999999997,
+    "fees": 14.499999999999996,
+    "cents_per_share_mid": 0.4413793103448276,
+    "cents_per_share_spread": -0.6344827586206897,
+    "cents_per_share_net": -0.7344827586206895,
+    "net_bp_of_notional": -0.6448901688461732,
+    "hit_rate_mid": 0.4689655172413793,
+    "hit_rate_net": 0.33793103448275863,
+    "frac_touch_below_size": 0.0,
+    "median_hold_ms": 59770.932912,
+    "sharpe_intraday_ann": -25.53788407982696,
+    "sharpe_ci95": [
+     -43.293118360343904,
+     -7.134976978960409
+    ],
+    "pnl_net_ci95": [
+     -190.71249999999998,
+     -27.28750000000007
+    ],
+    "minutes": 840
+   }
+  }
+ },
+ "latency_curve_taker_cfg0": {
+  "latency_us": [
+   0,
+   1,
+   5,
+   10,
+   50,
+   100,
+   250,
+   500,
+   1000,
+   5000
+  ],
+  "trades": [
+   5734,
+   5734,
+   5734,
+   5734,
+   5734,
+   5734,
+   5734,
+   5734,
+   5734,
+   5734
+  ],
+  "c_mid": [
+   0.5995814440181374,
+   0.5982734565748169,
+   0.5916463201953261,
+   0.5848447854900592,
+   0.5161318451342867,
+   0.47270666201604467,
+   0.4189047785141263,
+   0.3427799093128706,
+   0.26578304848273454,
+   0.2064876177188699
+  ],
+  "c_spread": [
+   -0.42413672828740845,
+   -0.4267527031740495,
+   -0.4387861876525985,
+   -0.4516916637600279,
+   -0.5631321939309383,
+   -0.6095221485873735,
+   -0.6627136379490757,
+   -0.7267178235088944,
+   -0.7886292291594,
+   -0.8374607603767004
+  ],
+  "c_net": [
+   -1.0241367282874085,
+   -1.0267527031740495,
+   -1.0387861876525986,
+   -1.051691663760028,
+   -1.1631321939309383,
+   -1.2095221485873735,
+   -1.2627136379490758,
+   -1.3267178235088943,
+   -1.3886292291594,
+   -1.4374607603767005
+  ],
+  "pnl_net": [
+   -5872.4,
+   -5887.4,
+   -5956.4,
+   -6030.4,
+   -6669.4,
+   -6935.4,
+   -7240.4,
+   -7607.4,
+   -7962.4,
+   -8242.4
+  ]
+ },
+ "hindsight_best_taker": {
+  "strategy": "taker",
+  "theta": 0.85,
+  "exit": "hold_60s",
+  "life": "-",
+  "latency_us": 0,
+  "trades": 5734,
+  "pnl_mid": 3438.0,
+  "pnl_spread": -2432.0,
+  "pnl_net": -5872.4,
+  "window": "afternoon (not used for selection)"
+ },
+ "hindsight_best_maker": {
+  "strategy": "maker",
+  "theta": 0.85,
+  "exit": "hold_60s",
+  "life": "100ms",
+  "latency_us": 0,
+  "trades": 145,
+  "pnl_mid": 65.0,
+  "pnl_spread": -89.0,
+  "pnl_net": -103.5,
+  "window": "afternoon (not used for selection)"
+ },
+ "runtime_s": 588.4915728569031
+}

@@ -16,6 +16,8 @@ These are in-process numbers replayed from memory, not wire-to-wire or tick-to-t
 ## Research: order-book imbalance study
 Full-day replay (368M messages, 30 Jan 2019) of the 50 most active symbols through `FastBook`. A logistic model on level-1 queue imbalance, fitted on the morning only, predicts the direction of the next mid-price move with **63.5% out-of-sample accuracy** on the afternoon (AUC 0.690, 15.3M test events). That compares with 53.3% for a last-move rule and 50.4% for the majority class. Method, confidence intervals and caveats are in [bench/IMBALANCE_STUDY.md](bench/IMBALANCE_STUDY.md).
 
+**Cost-aware backtest: the edge does not survive costs.** Trading the signal on four out-of-sample afternoons (30 Jan, 27 Mar, 30 Jul and 30 Oct 2019; parameters chosen on the mornings), crossing the spread at the actual quotes and paying $0.003/share taker fees: 5,734 round trips make **+$3,438 at the mid (+0.60¢/share) but −$5,872 net (−1.02¢/share)**, with an intraday Sharpe of −254 (per-minute PnL, annualised). The edge at the mid is smaller than the spread and no bigger than the fees, so it would need a round-trip cost below about 0.6¢/share to break even. It halves by 500 µs of latency. A passive variant with a conservative fill rule also loses. None of the 336 configurations tested is profitable after the spread, even picked with hindsight. Details in [bench/BACKTEST.md](bench/BACKTEST.md).
+
 ## Architecture
 ```mermaid
 flowchart LR
@@ -43,6 +45,7 @@ src/replay.cpp              itch_replay: stats / throughput / latency (rdtsc his
 src/verify.cpp              itch_verify: fast vs baseline full-depth comparison
 src/features_main.cpp       itch_features: top-of-book event stream for the imbalance study
 scripts/imbalance_study.py  imbalance / OFI analysis (run_imbalance_study.sh reproduces it)
+scripts/backtest.py         cost-aware backtest of the signal (run_backtest.sh; more days via get_more_days.sh)
 tests/                      Catch2 unit + randomised equivalence tests
 bench/                      run_all.sh, summarize.py, results.json, RESULTS.md, raw results
 scripts/get_data.sh         downloads a slice of a real NASDAQ sample day
@@ -70,7 +73,7 @@ RUNS=5 CPU=2 bench/run_all.sh data/01302019.itch
 
 ## Not implemented (yet)
 - Network path: MoldUDP64/UDP replay, PCAP generation, AF_XDP or DPDK receive. None of these exist in this repo, so nothing here claims kernel bypass.
-- Matching engine, TCP exchange simulator and toy strategy (end-to-end tick-to-trade).
+- Matching engine and TCP exchange simulator (end-to-end tick-to-trade). The strategy backtest replays recorded top-of-book states; it does not route orders.
 - Full-day latency benchmark (only the first 33M messages are benchmarked; the imbalance study replays the full day), perf/flame-graph profiling, and CI workflow.
 
 Data: NASDAQ TotalView-ITCH 5.0 sample files, https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/. Data files are not committed.

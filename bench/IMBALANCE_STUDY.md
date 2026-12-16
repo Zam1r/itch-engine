@@ -118,7 +118,7 @@ OFI explains a large share of same-interval price changes, as in the paper, but 
 ## Caveats
 
 - **One day of data** from one venue. NASDAQ's own book only: no other exchanges, so this is not the consolidated NBBO, and hidden or midpoint liquidity is not seen.
-- **Predictability, not profitability.** Predicting the direction of the next mid move does not mean a trade makes money. The mid usually moves by half a tick or one tick, which is less than the spread a taker pays, and there are no fees, latency, queue position or market impact here.
+- **Predictability, not profitability.** Predicting the direction of the next mid move does not mean a trade makes money. The mid usually moves by half a tick or one tick, which is less than the spread a taker pays, and there are no fees, latency, queue position or market impact here. The cost-aware backtest in [BACKTEST.md](BACKTEST.md) tests this directly. After the spread and fees, the signal loses money.
 - Test events are not independent. Consecutive book updates before the same mid move share one target, which is why the CIs use a block bootstrap and why the one-prediction-per-move check is reported. On that stricter count, accuracy is 58.9%.
 - Event time, not clock time. The target is the next move whenever it happens, with no fixed horizon.
 - Symbol selection uses regular-hours message counts for the whole day, including the afternoon. This is a liquidity filter, not a result filter.
