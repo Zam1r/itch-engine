@@ -69,4 +69,4 @@ The 30 Jan 2019 row is the same day, symbols, model and test split as the imbala
 - NASDAQ's own book only, not the consolidated NBBO. Hidden and midpoint liquidity are not seen, and no other venue or routing is modelled.
 - Latency is applied as a pure delay between the observed book state and the fill. There is no queueing at the exchange gateway and no jitter.
 - Four days is a small sample. The losses are consistent across days and minutes, so the conclusion does not hinge on it, but any positive variant found this way would need many more days.
-- The maker variant is deliberately simple. A real market-making strategy would quote both sides and use the imbalance to skew or pull quotes. That needs trade-level queue modelling and is not attempted here.
+- The maker variant here is deliberately simple. A two-sided passive strategy that uses the imbalance to skew its quotes, with exact L3 queue tracking and a train/held-out split, is in [MARKET_MAKING.md](MARKET_MAKING.md). It also loses money out of sample.

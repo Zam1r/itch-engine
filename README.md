@@ -18,6 +18,8 @@ Full-day replay (368M messages, 30 Jan 2019) of the 50 most active symbols throu
 
 **Cost-aware backtest: the edge does not survive costs.** Trading the signal on four out-of-sample afternoons (30 Jan, 27 Mar, 30 Jul and 30 Oct 2019; parameters chosen on the mornings), crossing the spread at the actual quotes and paying $0.003/share taker fees: 5,734 round trips make **+$3,438 at the mid (+0.60¢/share) but −$5,872 net (−1.02¢/share)**, with an intraday Sharpe of −254 (per-minute PnL, annualised). The edge at the mid is smaller than the spread and no bigger than the fees, so it would need a round-trip cost below about 0.6¢/share to break even. It halves by 500 µs of latency. A passive variant with a conservative fill rule also loses. None of the 336 configurations tested is profitable after the spread, even picked with hindsight. Details in [bench/BACKTEST.md](bench/BACKTEST.md).
 
+**Passive quoting with the signal: better, still negative out of sample.** Quoting at the touch with an L3 queue-position model (back of the queue, filled only once every displayed share ahead has executed), using the signal to choose which side to quote, with all settings chosen on two training days and tested on five held-out days (Jul 2019 to Jan 2020): **−$2,823 net with a $0.002/share rebate (−0.12¢/share), −$7,596 without**, at 100 µs latency. A naive two-sided maker under the same model loses $660,838 (−0.50¢/share), so the signal removes most of the adverse selection, but not enough. Break-even needs a rebate of about $0.0032/share. Details in [bench/MARKET_MAKING.md](bench/MARKET_MAKING.md).
+
 ## Architecture
 ```mermaid
 flowchart LR
@@ -46,6 +48,8 @@ src/verify.cpp              itch_verify: fast vs baseline full-depth comparison
 src/features_main.cpp       itch_features: top-of-book event stream for the imbalance study
 scripts/imbalance_study.py  imbalance / OFI analysis (run_imbalance_study.sh reproduces it)
 scripts/backtest.py         cost-aware backtest of the signal (run_backtest.sh; more days via get_more_days.sh)
+src/mm_events_main.cpp      itch_mm_events: order-level execution/cancel stream with queue priority times
+scripts/mm_backtest.py      passive quoting backtest with L3 queue position (run_mm.sh)
 tests/                      Catch2 unit + randomised equivalence tests
 bench/                      run_all.sh, summarize.py, results.json, RESULTS.md, raw results
 scripts/get_data.sh         downloads a slice of a real NASDAQ sample day
