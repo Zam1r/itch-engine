@@ -8,6 +8,7 @@ A NASDAQ TotalView-ITCH 5.0 decoder and full-depth (L3) order book in C++20, wit
 - **Predictability.** Level-1 queue imbalance predicts the direction of the next mid-price move. A logistic model fitted on the morning scores **63.5% out-of-sample accuracy** on the afternoon of 30 Jan 2019 (AUC 0.690, 15.3M test events), against 53.3% for a last-move rule and 50.4% for the majority class ([bench/IMBALANCE_STUDY.md](bench/IMBALANCE_STUDY.md)).
 - **Taking liquidity loses after costs.** On four out-of-sample afternoons, trading the signal as a taker makes +0.60¢/share at the mid but **−1.02¢/share net** after crossing the spread and $0.003/share fees (5,734 round trips, −$5,872) ([bench/BACKTEST.md](bench/BACKTEST.md)).
 - **Passive quoting also loses on held-out days.** Quoting at the touch, using the signal to choose the side, with an L3 queue-position model and settings chosen on two training days: **−0.12¢/share** with a $0.002/share rebate on five held-out days (−$2,823 at 100 µs latency), and −0.32¢/share without the rebate. A naive two-sided maker under the same model loses 0.50¢/share ([bench/MARKET_MAKING.md](bench/MARKET_MAKING.md)).
+- **CME futures follow-up proposal.** A research proposal extending these passive-quoting findings to CME Globex index and Treasury futures (`ES`, `NQ`, `ZN`, `ZF`, `ZB`), using cross-contract cancel triggers and queue-preserving hysteresis ([docs/cme_futures_proposal.pdf](docs/cme_futures_proposal.pdf)).
 
 ![Queue imbalance and the next mid move](bench/imbalance/imbalance_deciles.png)
 
@@ -24,10 +25,10 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
 ./build/tests
 pip install -r scripts/requirements.txt
 
-./scripts/run_imbalance_study.sh    # downloads the 30 Jan 2019 day, extracts features, runs the study
-./scripts/get_more_days.sh          # 27 Mar, 30 Jul, 30 Oct 2019 -> data/days/
-./scripts/run_backtest.sh           # taker backtest
-./scripts/run_mm.sh                 # passive quoting backtest (downloads 7 days)
+./scripts/run_imbalance_study.sh
+./scripts/get_more_days.sh
+./scripts/run_backtest.sh
+./scripts/run_mm.sh
 ```
 
 Data: [NASDAQ TotalView-ITCH 5.0 sample files](https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/). Data files are not committed.
